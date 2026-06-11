@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>合同管理 API 文档</title>
+  <style>
+    :root {
+      --primary: #409eff;
+      --success: #67c23a;
+      --warning: #e6a23c;
+      --danger: #f56c6c;
+      --bg: #f5f7fa;
+      --card-bg: #fff;
+      --text: #303133;
+      --text-secondary: #909399;
+      --border: #dcdfe6;
+      --code-bg: #f8f9fa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #409eff 0%, #337ecc 100%);
+      color: #fff;
+      padding: 48px 0 40px;
+    }
+
+    header .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 16px;
+      opacity: 0.85;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .container {
+      display: flex;
+      gap: 24px;
+      padding: 12px 24px;
+      overflow-x: auto;
+    }
+
+    nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      white-space: nowrap;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main */
+    main {
+      padding: 32px 0;
+    }
+
+    /* Section */
+    section {
+      margin-bottom: 40px;
+    }
+
+    section h2 {
+      font-size: 22px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    section h3 {
+      font-size: 18px;
+      margin: 24px 0 12px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #fafafa;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .method {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .method.get { background: #409eff; }
+    .method.post { background: #67c23a; }
+    .method.put { background: #e6a23c; }
+    .method.delete { background: #f56c6c; }
+
+    .path {
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .desc {
+      margin-left: auto;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .card-body p {
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #fafafa;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .required {
+      color: var(--danger);
+      font-size: 12px;
+    }
+
+    /* Code Block */
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 16px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    .json-key { color: #89b4fa; }
+    .json-string { color: #a6e3a1; }
+    .json-number { color: #fab387; }
+    .json-boolean { color: #cba6f7; }
+    .json-null { color: #f38ba8; }
+
+    /* Try It */
+    .try-section {
+      background: #f0f5ff;
+      border: 1px dashed #a0cfff;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .try-section h4 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .try-section code {
+      background: #e6f1ff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+
+    .try-section .curl {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      header { padding: 32px 0 24px; }
+      header h1 { font-size: 24px; }
+      .card-header { flex-wrap: wrap; }
+      .desc { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>📋 合同管理 API 文档</h1>
+    <p>Contract Management Backend — RESTful 接口说明</p>
+    <span class="badge">Base URL: http://localhost:8080/api/contract</span>
+  </div>
+</header>
+
+<nav>
+  <div class="container">
+    <a href="#overview" class="active">概览</a>
+    <a href="#list">查询列表</a>
+    <a href="#add">新增合同</a>
+    <a href="#update">编辑合同</a>
+    <a href="#delete">删除合同</a>
+    <a href="#status">状态说明</a>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- 概览 -->
+  <section id="overview">
+    <h2>📖 概览</h2>
+    <div class="card">
+      <div class="card-body">
+        <p>合同管理系统后端 API，提供完整的增删改查功能。</p>
+        <table>
+          <tr><th>基础路径</th><td><code>http://localhost:8080/api/contract</code></td></tr>
+          <tr><th>数据格式</th><td>JSON (UTF-8)</td></tr>
+          <tr><th>日期格式</th><td><code>yyyy-MM-dd</code>（如 <code>2026-06-10</code>）</td></tr>
+        </table>
+
+        <h3 style="margin-top: 20px;">统一响应结构</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"success"</span>,
+  <span class="json-key">"data"</span>: { ... }
+}</pre>
+        <table>
+          <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+          <tr><td><code>code</code></td><td>int</td><td>状态码：<code>200</code> 成功 / <code>404</code> 未找到 / <code>500</code> 服务器错误</td></tr>
+          <tr><td><code>message</code></td><td>string</td><td>提示信息</td></tr>
+          <tr><td><code>data</code></td><td>object/array</td><td>响应数据主体</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 接口列表 -->
+  <section id="list">
+    <h2>📄 查询合同列表</h2>
+    <div class="card">
+      <div class="card-header">
+        <span class="method get">GET</span>
+        <span class="path">/api/contract/list</span>
+        <span class="desc">查询合同列表（支持多条件筛选）</span>
+      </div>
+      <div class="card-body">
+        <h3>请求参数（Query，全部可选）</h3>
+        <table>
+          <tr><th>参数名</th><th>类型</th><th>说明</th><th>示例</th></tr>
+          <tr><td><code>contractNo</code></td><td>string</td><td>合同编号（模糊匹配）</td><td><code>HT2026</code></td></tr>
+          <tr><td><code>company</code></td><td>string</td><td>甲方公司（模糊匹配）</td><td><code>科技有限公司</code></td></tr>
+          <tr><td><code>status</code></td><td>string</td><td>合同状态（精确匹配）</td><td><code>已验收已回款</code></td></tr>
+          <tr><td><code>manager</code></td><td>string</td><td>合同负责人（模糊匹配）</td><td><code>张三</code></td></tr>
+          <tr><td><code>signDate</code></td><td>string</td><td>签订时间（精确匹配）</td><td><code>2026-01-15</code></td></tr>
+        </table>
+
+        <h3>响应示例</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"success"</span>,
+  <span class="json-key">"data"</span>: [
+    {
+      <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+      <span class="json-key">"contractNo"</span>: <span class="json-string">"HT202601001"</span>,
+      <span class="json-key">"company"</span>: <span class="json-string">"某某科技有限公司"</span>,
+      <span class="json-key">"status"</span>: <span class="json-string">"已验收已回款"</span>,
+      <span class="json-key">"manager"</span>: <span class="json-string">"张三"</span>,
+      <span class="json-key">"signDate"</span>: <span class="json-string">"2026-01-15"</span>,
+      <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-06-10T15:51:28"</span>,
+      <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-06-10T15:51:28"</span>
+    }
+  ]
+}</pre>
+
+        <div class="try-section">
+          <h4>🔧 试试看</h4>
+          <div class="curl">$ curl http://localhost:8080/api/contract/list</div>
+          <div style="margin-top:8px;">
+            <div class="curl">$ curl "http://localhost:8080/api/contract/list?status=%E5%B7%B2%E9%AA%8C%E6%94%B6%E5%B7%B2%E5%9B%9E%E6%AC%BE"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 新增 -->
+  <section id="add">
+    <h2>➕ 新增合同</h2>
+    <div class="card">
+      <div class="card-header">
+        <span class="method post">POST</span>
+        <span class="path">/api/contract/add</span>
+        <span class="desc">新增一条合同记录</span>
+      </div>
+      <div class="card-body">
+        <h3>请求体（JSON）</h3>
+        <table>
+          <tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
+          <tr><td><code>contractNo</code></td><td>string</td><td class="required">是</td><td>合同编号</td></tr>
+          <tr><td><code>company</code></td><td>string</td><td class="required">是</td><td>甲方公司名称</td></tr>
+          <tr><td><code>status</code></td><td>string</td><td class="required">是</td><td>合同状态（见下方状态说明）</td></tr>
+          <tr><td><code>manager</code></td><td>string</td><td class="required">是</td><td>合同负责人</td></tr>
+          <tr><td><code>signDate</code></td><td>string</td><td class="required">是</td><td>签订时间，格式 <code>yyyy-MM-dd</code></td></tr>
+        </table>
+
+        <h3>请求示例</h3>
+        <pre>{
+  <span class="json-key">"contractNo"</span>: <span class="json-string">"HT202605005"</span>,
+  <span class="json-key">"company"</span>: <span class="json-string">"深圳智能科技有限公司"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"未验收"</span>,
+  <span class="json-key">"manager"</span>: <span class="json-string">"陈七"</span>,
+  <span class="json-key">"signDate"</span>: <span class="json-string">"2026-05-20"</span>
+}</pre>
+
+        <h3>响应示例</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"新增成功"</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"id"</span>: <span class="json-number">5</span>,
+    <span class="json-key">"contractNo"</span>: <span class="json-string">"HT202605005"</span>,
+    <span class="json-key">"company"</span>: <span class="json-string">"深圳智能科技有限公司"</span>,
+    <span class="json-key">"status"</span>: <span class="json-string">"未验收"</span>,
+    <span class="json-key">"manager"</span>: <span class="json-string">"陈七"</span>,
+    <span class="json-key">"signDate"</span>: <span class="json-string">"2026-05-20"</span>,
+    <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-06-10T16:00:00"</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-06-10T16:00:00"</span>
+  }
+}</pre>
+
+        <div class="try-section">
+          <h4>🔧 试试看</h4>
+          <div class="curl">$ curl -X POST http://localhost:8080/api/contract/add \
+  -H "Content-Type: application/json" \
+  -d '{"contractNo":"HT202605005","company":"深圳智能","status":"未验收","manager":"陈七","signDate":"2026-05-20"}'</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 编辑 -->
+  <section id="update">
+    <h2>✏️ 编辑合同</h2>
+    <div class="card">
+      <div class="card-header">
+        <span class="method put">PUT</span>
+        <span class="path">/api/contract/update/{id}</span>
+        <span class="desc">编辑指定 ID 的合同</span>
+      </div>
+      <div class="card-body">
+        <h3>路径参数</h3>
+        <table>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+          <tr><td><code>id</code></td><td>number</td><td class="required">是</td><td>合同 ID（路径中）</td></tr>
+        </table>
+
+        <h3>请求体（JSON）</h3>
+        <table>
+          <tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
+          <tr><td><code>contractNo</code></td><td>string</td><td class="required">是</td><td>合同编号</td></tr>
+          <tr><td><code>company</code></td><td>string</td><td class="required">是</td><td>甲方公司名称</td></tr>
+          <tr><td><code>status</code></td><td>string</td><td class="required">是</td><td>合同状态</td></tr>
+          <tr><td><code>manager</code></td><td>string</td><td class="required">是</td><td>合同负责人</td></tr>
+          <tr><td><code>signDate</code></td><td>string</td><td class="required">是</td><td>签订时间 <code>yyyy-MM-dd</code></td></tr>
+        </table>
+
+        <h3>请求示例</h3>
+        <pre>PUT /api/contract/update/1
+
+{
+  <span class="json-key">"contractNo"</span>: <span class="json-string">"HT202601001"</span>,
+  <span class="json-key">"company"</span>: <span class="json-string">"某某科技有限公司（已续约）"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"已验收已回款"</span>,
+  <span class="json-key">"manager"</span>: <span class="json-string">"张三"</span>,
+  <span class="json-key">"signDate"</span>: <span class="json-string">"2026-01-15"</span>
+}</pre>
+
+        <h3>响应示例</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"编辑成功"</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"contractNo"</span>: <span class="json-string">"HT202601001"</span>,
+    <span class="json-key">"company"</span>: <span class="json-string">"某某科技有限公司（已续约）"</span>,
+    <span class="json-key">"status"</span>: <span class="json-string">"已验收已回款"</span>,
+    <span class="json-key">"manager"</span>: <span class="json-string">"张三"</span>,
+    <span class="json-key">"signDate"</span>: <span class="json-string">"2026-01-15"</span>
+  }
+}</pre>
+
+        <div class="try-section">
+          <h4>🔧 试试看</h4>
+          <div class="curl">$ curl -X PUT http://localhost:8080/api/contract/update/1 \
+  -H "Content-Type: application/json" \
+  -d '{"contractNo":"HT202601001","company":"某某科技","status":"已验收已回款","manager":"张三","signDate":"2026-01-15"}'</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 删除 -->
+  <section id="delete">
+    <h2>🗑️ 删除合同</h2>
+    <div class="card">
+      <div class="card-header">
+        <span class="method delete">DELETE</span>
+        <span class="path">/api/contract/delete/{id}</span>
+        <span class="desc">删除指定 ID 的合同</span>
+      </div>
+      <div class="card-body">
+        <h3>路径参数</h3>
+        <table>
+          <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+          <tr><td><code>id</code></td><td>number</td><td class="required">是</td><td>合同 ID（路径中）</td></tr>
+        </table>
+
+        <h3>响应示例</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"删除成功"</span>,
+  <span class="json-key">"data"</span>: <span class="json-null">null</span>
+}</pre>
+
+        <h3>错误响应（ID 不存在）</h3>
+        <pre>{
+  <span class="json-key">"code"</span>: <span class="json-number">404</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"合同不存在，ID: 999"</span>,
+  <span class="json-key">"data"</span>: <span class="json-null">null</span>
+}</pre>
+
+        <div class="try-section">
+          <h4>🔧 试试看</h4>
+          <div class="curl">$ curl -X DELETE http://localhost:8080/api/contract/delete/1</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 状态说明 -->
+  <section id="status">
+    <h2>🏷️ 合同状态说明</h2>
+    <div class="card">
+      <div class="card-body">
+        <table>
+          <tr><th>状态值</th><th>说明</th><th>前端标签颜色</th></tr>
+          <tr><td><code>未验收</code></td><td>合同已签订，尚未开始验收流程</td><td style="color:#909399;">灰色</td></tr>
+          <tr><td><code>验收中</code></td><td>正在进行验收流程</td><td style="color:#409eff;">蓝色</td></tr>
+          <tr><td><code>已验收未回款</code></td><td>验收已完成，款项尚未到账</td><td style="color:#e6a23c;">橙色</td></tr>
+          <tr><td><code>已验收已回款</code></td><td>验收已完成，款项已到账</td><td style="color:#67c23a;">绿色</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>Contract Management Backend &mdash; 由 Spring Boot 强力驱动</p>
+  </div>
+</footer>
+
+<script>
+  // 导航高亮
+  document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
